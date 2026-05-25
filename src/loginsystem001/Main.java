@@ -27,7 +27,7 @@ public class Main {
         System.out.print("Enter last name: ");
         String lastName = input.nextLine();
 
-        System.out.print("Enter username (Must include _ and be max 5 chars.): ");
+        System.out.print("Enter username (Max 5 characters and must include _ ): ");
         String username = input.nextLine();
 
         System.out.print("Enter password (Min 8 chars with capital, number & special char.): ");
@@ -81,17 +81,22 @@ public class Main {
                     switch (choice) {
 
                         case 1:
+                            // Rule 5 Check: Instantly blocks the user if their limit has been met
+                            if (totalSent >= numMessages) {
+                                System.out.println("\nMessage limit reached.");
+                                break; 
+                            }
 
-                            for (int i = 0; i < numMessages; i++) {
+                            for (int i = totalSent; i < numMessages; i++) {
 
                                 Message msg = new Message();
 
-                                System.out.print("Enter recipient number (Should begin with +27): ");
+                                System.out.print("Enter recipient number (Should Start With +27): ");
                                 String recipient = input.nextLine();
 
                                 System.out.println(msg.checkRecipientCell(recipient));
 
-                                System.out.print("Enter your message(Should not be more than 250 characters) : ");
+                                System.out.print("Enter your message (Should Not Exceed 250 Character): ");
                                 String text = input.nextLine();
 
                                 System.out.println(msg.checkMessage(text));
@@ -109,18 +114,16 @@ public class Main {
                                 String sendResult = msg.sentMessage(sendOption);
                                 System.out.println(sendResult);
 
-                                if (sendOption == 1) {
+                                // Counts the completed action toward your limit boundary
+                                if (sendOption == 1 || sendOption == 2 || sendOption == 3) {
                                     totalSent++;
                                 }
 
                                 System.out.println("\n===== MESSAGE DETAILS =====");
                                 System.out.println(msg.printMessages());
-
-                                System.out.println("Message Hash: " + msg.getMessageHash());
                             }
 
                             System.out.println("\nTotal messages sent: " + totalSent);
-
                             break;
 
                         case 2:

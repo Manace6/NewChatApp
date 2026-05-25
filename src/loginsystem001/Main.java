@@ -86,12 +86,12 @@ public class Main {
 
                                 Message msg = new Message();
 
-                                System.out.print("Enter recipient number: ");
+                                System.out.print("Enter recipient number (Should begin with +27): ");
                                 String recipient = input.nextLine();
 
                                 System.out.println(msg.checkRecipientCell(recipient));
 
-                                System.out.print("Enter your message: ");
+                                System.out.print("Enter your message(Should not be more than 250 characters) : ");
                                 String text = input.nextLine();
 
                                 System.out.println(msg.checkMessage(text));

@@ -33,7 +33,7 @@ public class Message {
             return "Message ready to send.";
         } else {
             int excess = message.length() - 250;
-            return "Message exceeds 250 characters by " + excess + ", please reduce the size.";
+            return "Please enter a message of less than 250 characters " + excess + ", please reduce the size.";
         }
     }
 

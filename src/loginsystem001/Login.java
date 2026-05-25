@@ -61,7 +61,7 @@ public class Login {
 
     public String returnLoginStatus(boolean loginSuccess, String firstName, String lastName) {
         if (loginSuccess) {
-            return "Welcome " + firstName + ", " + lastName + " it is great to see you again.";
+            return "Welcome " + firstName + ", " + lastName + " it is good to see you again.";
         } else {
             return "Username or password incorrect, please try again.";
         }

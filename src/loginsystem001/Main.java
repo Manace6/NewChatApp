@@ -46,7 +46,7 @@ public class Main {
             System.out.print("Enter username: ");
             String user = input.nextLine();
 
-            System.out.print("Enter password: ");
+            System.out.print("Enter password : ");
             String pass = input.nextLine();
 
             boolean success = login.loginUser(user, pass);

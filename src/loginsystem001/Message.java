@@ -49,15 +49,18 @@ public class Message {
         String firstWord = words[0];
         String lastWord = words[words.length - 1];
 
+        // Keeps only alphabetic characters from the first and last words
+        String cleanFirst = firstWord.replaceAll("[^a-zA-Z]", "").toUpperCase();
+        String cleanLast = lastWord.replaceAll("[^a-zA-Z]", "").toUpperCase();
+
         String hash = messageID.substring(0, 2)
                 + ":" + messageNumber
-                + ":" + firstWord.toUpperCase()
-                + lastWord.toUpperCase();
+                + ":" + cleanFirst
+                + cleanLast;
 
         return hash;
     }
 
-    // Research assignment requirement: Stores message contents into a JSON file structure
     public void storeMessage() {
         String jsonFormat = "{\n" +
                             "  \"messageId\": \"" + this.messageID + "\",\n" +
@@ -80,7 +83,7 @@ public class Message {
         } else if (option == 2) {
             return "Press 0 to delete message.";
         } else if (option == 3) {
-            storeMessage(); // <--- Automatically triggers the JSON file generation
+            storeMessage(); 
             return "Message successfully stored.";
         } else {
             return "Invalid option.";
@@ -105,11 +108,9 @@ public class Message {
         this.messageHash = createMessageHash(messageID, messageNumber, messageText);
     }
 
-    public String getMessageID() {
-        return messageID;
-    }
-
-    public String getMessageHash() {
-        return messageHash;
-    }
+    // --- Getters added so Main and Tests can read state values ---
+    public String getMessageID() { return messageID; }
+    public String getMessageHash() { return messageHash; }
+    public String getRecipient() { return recipient; }
+    public String getMessageText() { return messageText; }
 }

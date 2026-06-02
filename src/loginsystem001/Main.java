@@ -14,10 +14,21 @@ import java.util.Scanner;
 
 public class Main {
 
+    // PART 3: Parallel arrays to hold all message data statically across menus
+    private static String[] recipientsArray = new String[100];
+    private static String[] messagesArray = new String[100];
+    private static String[] statusFlagsArray = new String[100];
+    private static String[] messageIDsArray = new String[100];
+    private static String[] messageHashesArray = new String[100];
+    private static int totalLoggedRecords = 0; // Tracks data entry count
+
     public static void main(String[] args) {
 
         Scanner input = new Scanner(System.in);
         Login login = new Login();
+
+        // Pre-populating the required assignment assignment test data instantly
+        populateAssignmentData();
 
         System.out.println("=== Registration ===");
 
@@ -55,7 +66,6 @@ public class Main {
             System.out.println(message);
 
             // PART 2 STARTS HERE
-
             if (success) {
 
                 System.out.println("\nWelcome to QuickChat.");
@@ -71,7 +81,7 @@ public class Main {
 
                     System.out.println("\n===== MENU =====");
                     System.out.println("1) Send Messages");
-                    System.out.println("2) Show recently sent messages");
+                    System.out.println("2) Show Task Reports (Search/Delete/Longest)");
                     System.out.println("3) Quit");
 
                     System.out.print("Choose option: ");
@@ -81,7 +91,6 @@ public class Main {
                     switch (choice) {
 
                         case 1:
-                            // Rule 5 Check: Instantly blocks the user if their limit has been met
                             if (totalSent >= numMessages) {
                                 System.out.println("\nMessage limit reached.");
                                 break; 
@@ -114,9 +123,12 @@ public class Main {
                                 String sendResult = msg.sentMessage(sendOption);
                                 System.out.println(sendResult);
 
-                                // Counts the completed action toward your limit boundary
                                 if (sendOption == 1 || sendOption == 2 || sendOption == 3) {
                                     totalSent++;
+                                    
+                                    // PART 3 integration: Capture details and write to parallel storage arrays
+                                    String flag = (sendOption == 1) ? "Sent" : (sendOption == 2) ? "Disregard" : "Stored";
+                                    saveMessageToArrays(recipient, text, flag, "MSG_" + (totalLoggedRecords + 1), "HASH_" + (totalLoggedRecords + 1));
                                 }
 
                                 System.out.println("\n===== MESSAGE DETAILS =====");
@@ -127,7 +139,8 @@ public class Main {
                             break;
 
                         case 2:
-                            System.out.println("Coming Soon.");
+                            // PART 3 STARTS HERE: Complete Task Report Sub-menu
+                            manageTaskReportMenu(input);
                             break;
 
                         case 3:
@@ -142,5 +155,123 @@ public class Main {
         }
 
         input.close();
+    }
+
+    // Helper method to add items into the parallel arrays cleanly
+    private static void saveMessageToArrays(String recipient, String text, String flag, String id, String hash) {
+        if (totalLoggedRecords < 100) {
+            recipientsArray[totalLoggedRecords] = recipient;
+            messagesArray[totalLoggedRecords] = text;
+            statusFlagsArray[totalLoggedRecords] = flag;
+            messageIDsArray[totalLoggedRecords] = id;
+            messageHashesArray[totalLoggedRecords] = hash;
+            totalLoggedRecords++;
+        }
+    }
+
+    // Hardcoded Assignment Core Test Data Loader
+    private static void populateAssignmentData() {
+        saveMessageToArrays("+27834557896", "Did you get the cake?", "Sent", "MSG_01", "HASH_01");
+        saveMessageToArrays("+27838884567", "Where are you? You are late! I have asked you to be on time.", "Stored", "0838884567", "HASH_02");
+        saveMessageToArrays("+27834484567", "Yohoooo, I am at your gate.", "Disregard", "MSG_03", "HASH_03");
+        saveMessageToArrays("0838884567", "It is dinner time !", "Sent", "0838884567", "HASH_04");
+        saveMessageToArrays("+27838884567", "Ok, I am leaving without you.", "Stored", "MSG_05", "HASH_05");
+    }
+
+    // Part 3 Operations Sub-Menu System
+    private static void manageTaskReportMenu(Scanner input) {
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n---- TASK REPORT DATA ENGINE ----");
+            System.out.println("1) Display Senders & Recipients");
+            System.out.println("2) Display Longest Stored Message");
+            System.out.println("3) Search for Message by ID");
+            System.out.println("4) Search All Messages for a Recipient");
+            System.out.println("5) Delete Message by Hash Key");
+            System.out.println("6) Print Full Status Report");
+            System.out.println("7) Back to Main Menu");
+            System.out.print("Select action: ");
+
+            String choice = input.nextLine();
+            switch (choice) {
+                case "1":
+                    System.out.println("\n--- Senders and Recipients ---");
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (messagesArray[i] != null) {
+                            System.out.println("ID/Sender: " + messageIDsArray[i] + " -> Recipient: " + recipientsArray[i]);
+                        }
+                    }
+                    break;
+                case "2":
+                    String longest = "";
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (messagesArray[i] != null && messagesArray[i].length() > longest.length()) {
+                            longest = messagesArray[i];
+                        }
+                    }
+                    System.out.println("\nLongest Message Found: \"" + longest + "\"");
+                    break;
+                case "3":
+                    System.out.print("Enter Message ID to search: ");
+                    String searchId = input.nextLine();
+                    boolean idFound = false;
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (messageIDsArray[i] != null && messageIDsArray[i].equalsIgnoreCase(searchId)) {
+                            System.out.println("\nRecipient: " + recipientsArray[i] + "\nMessage: \"" + messagesArray[i] + "\"");
+                            idFound = true;
+                            break;
+                        }
+                    }
+                    if (!idFound) System.out.println("Message ID not tracked.");
+                    break;
+                case "4":
+                    System.out.print("Enter Recipient cell number: ");
+                    String searchRecipient = input.nextLine();
+                    boolean recFound = false;
+                    System.out.println("\n--- Found Records ---");
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (recipientsArray[i] != null && recipientsArray[i].equals(searchRecipient)) {
+                            System.out.println("-> " + messagesArray[i] + " [" + statusFlagsArray[i] + "]");
+                            recFound = true;
+                        }
+                    }
+                    if (!recFound) System.out.println("No records found for that recipient.");
+                    break;
+                case "5":
+                    System.out.print("Enter Message Unique Hash key to delete: ");
+                    String targetHash = input.nextLine();
+                    boolean deleted = false;
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (messageHashesArray[i] != null && messageHashesArray[i].equalsIgnoreCase(targetHash)) {
+                            System.out.println("\nDeleted: \"" + messagesArray[i] + "\" successfully extracted.");
+                            recipientsArray[i] = null;
+                            messagesArray[i] = null;
+                            statusFlagsArray[i] = null;
+                            messageIDsArray[i] = null;
+                            messageHashesArray[i] = null;
+                            deleted = true;
+                            break;
+                        }
+                    }
+                    if (!deleted) System.out.println("Hash string lookup failed.");
+                    break;
+                case "6":
+                    System.out.println("\n================ FULL TASK ARCHIVE REPORT ================");
+                    for (int i = 0; i < totalLoggedRecords; i++) {
+                        if (messagesArray[i] != null) {
+                            System.out.println("Hash: " + messageHashesArray[i] + " | Recipient: " + recipientsArray[i]);
+                            System.out.println("ID: " + messageIDsArray[i] + " | Status: " + statusFlagsArray[i]);
+                            System.out.println("Content: \"" + messagesArray[i] + "\"");
+                            System.out.println("----------------------------------------------------------");
+                        }
+                    }
+                    break;
+                case "7":
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Invalid selection.");
+            }
+        }
     }
 }
